@@ -1,0 +1,143 @@
+/* Base Reset and Layout */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --bg-color: #0f172a;
+  --text-color: #f8fafc;
+  --accent-color: #3b82f6;
+  --accent-hover: #1d4ed8;
+  --locked-bg: #000000;
+  --locked-text: #ef4444;
+}
+
+body {
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  overflow: hidden; /* Prevent scrolling globally */
+  transition: background-color 0.5s ease;
+}
+
+/* Page 1: Start Screen */
+.container {
+  text-align: center;
+  animation: fadeIn 0.8s ease-out;
+}
+
+.btn-start {
+  padding: 1rem 2.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: white;
+  background-color: var(--accent-color);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.39);
+  transition: all 0.3s ease;
+}
+
+.btn-start:hover {
+  background-color: var(--accent-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.23);
+}
+
+.btn-start:active {
+  transform: translateY(0);
+}
+
+/* Page 2: Lock Screen Specifics */
+.locked-body {
+  background-color: var(--locked-bg) !important;
+  cursor: none !important; /* Hide mouse cursor */
+  user-select: none; /* Disable text selection */
+  -webkit-user-select: none;
+}
+
+.screen-locked-text {
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--locked-text);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  animation: pulse 2s infinite ease-in-out;
+}
+
+.warning-overlay {
+  position: fixed;
+  top: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+  padding: 0.75rem 1.5rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.warning-visible {
+  opacity: 1;
+}
+
+/* Activation Overlay */
+.activation-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: var(--locked-bg);
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  transition: opacity 0.5s ease, visibility 0.5s;
+}
+
+.activation-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.activate-btn {
+  padding: 1.5rem 3rem;
+  font-size: 1.5rem;
+  background: var(--locked-text);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 0 30px rgba(239, 68, 68, 0.4);
+  font-weight: bold;
+  animation: pulse 1.5s infinite;
+}
+
+.activate-btn:hover {
+  transform: scale(1.05);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.05); }
+}

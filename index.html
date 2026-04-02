@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restricted Project | Start Screen</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body id="app-body">
+  <!-- Start Screen -->
+  <div id="start-screen" class="container">
+    <button id="start-btn" class="btn-start">Press the button to lock screen</button>
+  </div>
+
+  <!-- Warning Overlay -->
+  <div id="warning" class="warning-overlay"></div>
+
+  <script>
+    const startBtn = document.getElementById('start-btn');
+    const body = document.body;
+
+    /**
+     * CORE RESTRICTION LOGIC
+     */
+    async function lockEnvironment() {
+      const doc = document.documentElement;
+      try {
+        // 1. Activate standard browser restrictions
+        await (doc.requestFullscreen || doc.webkitRequestFullscreen)?.call(doc);
+        doc.requestPointerLock?.();
+        await navigator.keyboard?.lock?.(['Escape', 'Tab', 'MetaLeft', 'MetaRight']);
+
+        // 2. Load the content of lock.html dynamically
+        const html = await (await fetch('lock.html')).text();
+        body.innerHTML = new DOMParser().parseFromString(html, 'text/html').body.innerHTML;
+
+        // 3. Update visual state and URL
+        body.classList.add('locked-body');
+        window.history.pushState({ page: 'lock' }, '', 'lock.html');
+      } catch (e) {
+        console.error("Lock error:", e);
+        window.location.href = 'lock.html';
+      }
+    }
+
+    // Initialize Locks
+    startBtn.onclick = lockEnvironment;
+
+    // EVENT BLOCKERS (Only active when in locked mode)
+    const block = (e) => {
+      if (!body.classList.contains('locked-body')) return;
+      e.preventDefault();
+      if (e.type === 'keydown' || e.type === 'contextmenu') showWarning(e.type === 'keydown' ? "Keyboard Blocked" : "Right-Click Blocked");
+    };
+
+    ['keydown', 'contextmenu', 'popstate', 'beforeunload'].forEach(evt => window.addEventListener(evt, (e) => {
+      block(e);
+      if (evt === 'popstate') window.history.pushState(null, '', 'lock.html');
+    }));
+
+    window.onblur = () => body.classList.contains('locked-body') && showWarning("Focus Lost");
+    document.onfullscreenchange = () => !document.fullscreenElement && body.classList.contains('locked-body') && showWarning("Security Breach: Fullscreen ended");
+    document.onclick = () => body.classList.contains('locked-body') && !document.fullscreenElement && lockEnvironment();
+
+    // Utility: Show Warning
+    function showWarning(msg) {
+      const el = document.getElementById('warning');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('warning-visible');
+      setTimeout(() => el.classList.remove('warning-visible'), 3000);
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Screen Locked | Restricted Environment</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="locked-body">
+  <!-- Warning message shown when user moves focus -->
+  <div id="warning" class="warning-overlay">Warning: Focus Lost. Please stay in fullscreen.</div>
+
+  <!-- Primary Centered Text -->
+  <div class="container">
+    <h1 class="screen-locked-text">Screen Locked</h1>
+    <p style="margin-top: 1rem; color: #64748b; font-size: 0.9rem;">(Simulation of Restricted Environment)</p>
+  </div>
+
+  <script>
+    /**
+     * NOTE: This script is designed to be injected or run after being loaded via AJAX 
+     * in index.html to maintain the browser's user gesture context for fullscreen.
+     */
+    
+    // We export a function that index.html can call to activate restrictions
+    window.activateRestrictions = async function() {
+      const doc = document.documentElement;
+      
+      try {
+        // Pointer Lock (Hides cursor and prevents it hitting edges)
+        if (doc.requestPointerLock) doc.requestPointerLock();
+
+        // Keyboard Lock (Forces 'Press and Hold' for ESC in Chrome/Edge)
+        if (navigator.keyboard && navigator.keyboard.lock) {
+          await navigator.keyboard.lock(['Escape', 'Tab', 'MetaLeft', 'MetaRight']);
+        }
+      } catch (err) {
+        console.warn('Advanced restrictions deferred:', err);
+      }
+    };
+
+    // Keyboard Input Blocker
+    window.addEventListener('keydown', (e) => {
+      e.preventDefault();
+      parent.showWarning?.("Keyboard Input Disabled") || showWarning("Keyboard Input Disabled");
+    });
+
+    // Context Menu Blocker
+    document.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      parent.showWarning?.("Context Menu Disabled") || showWarning("Context Menu Disabled");
+    });
+
+    // Focus Loss Handler
+    window.addEventListener('blur', () => {
+      showWarning("Focus Lost: Environment Restriction Active");
+    });
+
+    // Utility: Show Warning
+    function showWarning(message) {
+      const warning = document.getElementById('warning');
+      if (!warning) return;
+      warning.textContent = message;
+      warning.classList.add('warning-visible');
+      clearTimeout(window.warningTimeout);
+      window.warningTimeout = setTimeout(() => {
+        warning.classList.remove('warning-visible');
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
